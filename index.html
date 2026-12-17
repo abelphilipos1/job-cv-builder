@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV Forge: a CV built for each job</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<style>
+:root{--bg:#0a0e1f;--c:#141a35;--l:#2a3260;--t:#eef1ff;--m:#9aa3cc;--a:#5eead4;--b:#8b7bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--t);background:radial-gradient(800px 420px at 0 -5%,#3b2fa055,transparent),radial-gradient(700px 400px at 100% 0,#0d948844,transparent),var(--bg);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:2.1rem;font-weight:800}h1 span{color:var(--a)}
+h2{font-size:1.45rem;margin-bottom:6px}
+.sub{color:var(--m);margin:4px 0 18px}
+.bar{display:flex;gap:6px;margin:16px 0 22px}.bar i{flex:1;height:5px;border-radius:9px;background:var(--l)}.bar i.on{background:linear-gradient(90deg,var(--b),var(--a));box-shadow:0 0 12px #5eead488}
+.card{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:18px;margin-bottom:16px}
+label.q{display:block;font-weight:700;margin:16px 0 8px}
+input,textarea{width:100%;background:#0d1230;border:1px solid var(--l);color:var(--t);border-radius:12px;padding:12px;font:inherit}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+textarea{resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0d1230;color:var(--t);border:1px solid var(--l);border-radius:99px;padding:9px 15px;font:inherit;cursor:pointer;transition:.15s}
+.chip.on{background:var(--a);color:#04201c;border-color:var(--a);font-weight:700;box-shadow:0 0 14px #5eead466}
+.sk{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--l)}.sk b{color:var(--a)}
+.btn{background:linear-gradient(90deg,var(--b),var(--a));color:#06121f;border:0;border-radius:14px;padding:14px 22px;font:700 1rem inherit;cursor:pointer;margin:6px 8px 6px 0}
+.btn.g{background:#0d1230;color:var(--t);border:1px solid var(--l)}
+.up{display:inline-block;background:#0d1230;border:1px dashed var(--b);border-radius:12px;padding:10px 14px;cursor:pointer;margin:10px 8px 10px 0}
+small,.mu{color:var(--m)}details{margin-top:10px}summary{cursor:pointer;color:var(--a)}
+#st{margin-top:8px;color:var(--a)}
+.score{font:800 3rem 'Bricolage Grotesque',sans-serif;color:var(--a)}
+.meter{height:12px;border-radius:9px;background:var(--l);overflow:hidden}.meter div{height:100%;background:linear-gradient(90deg,var(--b),var(--a));transition:width .8s}
+.tag{display:inline-block;border:1px solid var(--l);border-radius:8px;padding:2px 9px;margin:3px 3px 0 0;font-size:.85rem}.tag.ok{border-color:var(--a);color:var(--a)}
+.paper{background:#fff;color:#222;border-radius:10px;padding:0;overflow:hidden;font-size:.82rem}
+.paper header{padding:16px 18px;color:#fff}.paper header b{font-size:1.4rem;display:block}.paper section{padding:8px 18px}.paper h4{margin:8px 0 4px;font-size:.8rem}.paper p{margin:2px 0}
+.ph{width:64px;height:64px;border-radius:50%;object-fit:cover;float:right}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>CV <span>Forge</span></h1>
+<p class="sub">Paste a job vacancy. Get a resume and CV built for that exact job.</p>
+<div class="bar" id="bar"></div><div id="app"></div></main>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=['javascript','typescript','python','java','c#','c++','php','react','angular','vue','node.js','sql','mysql','postgresql','mongodb','excel','power bi','tableau','git','docker','aws','laravel','django','flutter','html','css','data analysis','machine learning','ui/ux','figma','photoshop','illustrator','seo','social media','digital marketing','content writing','sales','customer service','negotiation','accounting','bookkeeping','quickbooks','peachtree','auditing','budgeting','financial reporting','ifrs','procurement','logistics','supply chain','project management','recruitment','hr','payroll','communication','leadership','teamwork','problem solving','time management','report writing','research','ms office','powerpoint','word','english','amharic','teaching','nursing','networking','cybersecurity','linux'];
+let S={step:0,v:{raw:'',title:'',company:'',skills:[],reqs:[],years:''},a:{},f:{},photo:null,img:null};
+try{Object.assign(S.f,JSON.parse(localStorage.cvf||'{}'))}catch(e){}
+const store=()=>{try{localStorage.cvf=JSON.stringify(S.f)}catch(e){}};
+const st=m=>{$('#st').textContent=m};
+function go(n){S.step=n;render();scrollTo(0,0)}
+function render(){$('#bar').innerHTML=[0,1,2,3].map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('');$('#app').innerHTML=[v0,v1,v2,v3][S.step]()}
+function chips(k,o,m){const cur=S.a[k];return `<div class="chips">${o.map(x=>`<button class="chip ${m?(cur||[]).includes(x):cur===x?'on':''}" data-k="${E(k)}" data-v="${E(x)}" data-m="${m?1:0}" onclick="pick(this)">${E(x)}</button>`).join('')}</div>`}
+function pick(el){const{k,v,m}=el.dataset;if(m==='1'){const a=S.a[k]||[];S.a[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else S.a[k]=v;const y=scrollY;render();scrollTo(0,y)}
+function v0(){let k='';try{k=localStorage.cvk||''}catch(e){}
+return `<div class="card"><h2>Paste the vacancy</h2><p class="sub">Copy it from Afriwork, Telegram, LinkedIn or anywhere. Or upload a screenshot.</p>
+<textarea id="vt" rows="9" placeholder="Paste the job post here">${E(S.v.raw)}</textarea>
+<label class="up">Upload screenshot<input type="file" id="vi" accept="image/*" hidden onchange="S.img=this.files[0];st('Screenshot added: '+this.files[0].name)"></label>
+<details><summary>AI boost (optional)</summary><p class="mu">Add your Anthropic API key for smarter analysis. It stays in this browser and is sent only to Anthropic. Without a key, the free built-in analysis is used.</p><input id="k" type="password" placeholder="API key" value="${E(k)}"></details>
+<p><button class="btn" onclick="analyze()">Analyze vacancy</button></p><div id="st"></div></div>`}
+function v1(){const v=S.v;
+return `<div class="card"><h2>${E(v.title||'Your target job')}</h2><p class="sub">${E(v.company)} ${v.years?'· '+E(v.years)+' experience asked':''}</p>
+<div>${v.skills.map(s=>`<span class="tag ok">${E(s)}</span>`).join('')||'<small>No keywords detected. You can add skills on the next page.</small>'}</div>
+${v.reqs.length?`<details><summary>Key requirements found</summary>${v.reqs.map(r=>`<p class="mu">• ${E(r)}</p>`).join('')}</details>`:''}</div>
+<div class="card"><h2>About you</h2>
+<label class="q">Your experience level</label>${chips('lv',['Fresher','1–2 years','3–5 years','5+ years'])}
+<label class="q">Highest education</label>${chips('edu',['Diploma',"Bachelor's degree","Master's degree",'Other'])}
+<label class="q">How should your CV sound?</label>${chips('tone',['Professional','Confident','Friendly'])}
+<label class="q">Languages you speak</label>${chips('lang',['English','Amharic','Afan Oromo','Tigrinya','Arabic','French'],1)}
+${v.skills.length?'<label class="q">How good are you at each skill the job wants?</label><small>Be honest. Skills you skip are never added.</small>':''}
+${v.skills.slice(0,12).map(s=>`<div class="sk"><b>${E(s)}</b>${chips('l:'+s,['Expert','Good','Learning','None'])}</div>`).join('')}
+<p><button class="btn g" onclick="go(0)">Back</button><button class="btn" onclick="go(2)">Next</button></p></div>`}
+const F=(k,l,t)=>`<label class="q">${l}</label><input data-f="${k}" value="${E(S.f[k]||'')}" oninput="S.f[this.dataset.f]=this.value;store()" ${t||''}>`;
+const T=(k,l,p)=>`<label class="q">${l}</label><textarea data-f="${k}" rows="4" placeholder="${E(p)}" oninput="S.f[this.dataset.f]=this.value;store()">${E(S.f[k]||'')}</textarea>`;
+function v2(){return `<div class="card"><h2>Your details</h2><p class="sub">Saved in this browser only. Skip anything that doesn't apply.</p>
+${F('name','Full name')}${F('email','Email','type="email"')}${F('phone','Phone')}${F('city','City, country')}${F('link','LinkedIn or portfolio (optional)')}
+${F('school','School or university')}${F('field','Field of study')}${F('year','Graduation year')}
+${T('exp','Work experience (one job per line)','Role | Company | 2022 to 2024 | did this; achieved that')}
+<small>Separate each achievement with a semicolon. Use real facts and numbers where you can.</small>
+${T('extra','Projects, certificates or volunteering (one per line)','')}
+${F('skills','Other skills (comma separated)')}
+<label class="q">Photo (optional)</label><label class="up">Choose photo<input type="file" accept="image/*" hidden onchange="photo(this.files[0])"></label><img id="pv" class="ph" style="float:none;${S.photo?'':'display:none'}" ${S.photo?'src="'+S.photo+'"':''}>
+<p><button class="btn g" onclick="go(1)">Back</button><button class="btn" onclick="make()">Build my CV</button></p><div id="st"></div></div>`}
+function make(){if(!(S.f.name||'').trim())return st('Add your full name first.');go(3)}
+function photo(f){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=300;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,300,300);S.photo=c.toDataURL('image/jpeg',.85);const p=$('#pv');p.src=S.photo;p.style.display='block'};i.src=URL.createObjectURL(f)}
+function free(t){const L=t.split('\n').map(x=>x.replace(/[^\p{L}\p{N}\s.,:;()\/&+#@'\-•*]/gu,'').trim()).filter(Boolean),g=(re)=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return''};
+let title=g(/(?:position|job title|vacancy|role|hiring)\s*[:\-]\s*(.+)/i)||L[0]||'',low=t.toLowerCase();
+const skills=KW.filter(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[.+#\/]/g,'\\$&')+'($|[^a-z0-9])','i').test(low)).slice(0,14).map(s=>s.length<=3?s.toUpperCase():s.replace(/\b\w/g,c=>c.toUpperCase()));
+const reqs=L.filter(l=>/^[•*\-]|experience|degree|diploma|years|skill/i.test(l)&&l.length>12&&l.length<160).slice(0,8);
+const y=t.match(/(\d+)\+?\s*(?:years?|yrs)/i);return{title:title.slice(0,80),company:g(/(?:company|employer|organi[sz]ation)\s*[:\-]\s*(.+)/i),skills,reqs,years:y?y[1]+'+ years':''}}
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+async function ai(k,raw){const c=[];if(S.img)c.push({type:'image',source:{type:'base64',media_type:S.img.type||'image/png',data:await b64(S.img)}});
+c.push({type:'text',text:'Extract from this job vacancy. Reply ONLY with JSON: {"title":"","company":"","skills":["max 14 skills, tools or keywords"],"reqs":["max 8 key requirements"],"years":""}\n\n'+raw});
+const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1000,messages:[{role:'user',content:c}]})});
+if(!r.ok)throw new Error(r.status);const d=await r.json();return JSON.parse(d.content[0].text.replace(/```json|```/g,'').trim())}
+async function analyze(){let raw=$('#vt').value.trim();const k=$('#k').value.trim();try{localStorage.cvk=k}catch(e){}
+if(!raw&&!S.img)return st('Paste the vacancy or upload a screenshot first.');st('Analyzing...');let r=null;
+if(k){try{r=await ai(k,raw)}catch(e){st('AI failed ('+e.message+'). Using free analysis.')}}
+if(!r){if(!raw){st('Reading screenshot, this can take a minute...');try{raw=(await Tesseract.recognize(S.img,'eng')).data.text}catch(e){return st('Could not read the screenshot. Paste the text instead.')}}r=free(raw)}
+S.v={raw,...r};go(1)}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function data(full){const f=S.f,a=S.a,v=S.v,rk={Expert:0,Good:1,Learning:2},W={Expert:1,Good:.75,Learning:.45};
+const sk=v.skills.filter(s=>rk[a['l:'+s]]!==undefined).sort((x,y)=>rk[a['l:'+x]]-rk[a['l:'+y]]),gaps=v.skills.filter(s=>rk[a['l:'+s]]===undefined);
+const ex=(f.skills||'').split(',').map(x=>x.trim()).filter(Boolean),lv={};sk.forEach(s=>lv[s]=W[a['l:'+s]]);ex.forEach(s=>lv[s]=.7);
+const exp=(f.exp||'').split('\n').filter(x=>x.trim()).map(l=>{const p=l.split('|').map(x=>x.trim());return{role:p[0]||'',co:p[1]||'',dt:p[2]||'',b:(p[3]||'').split(';').map(x=>x.trim()).filter(Boolean)}});
+const title=v.title||'Professional',tone={Professional:'Results-driven',Confident:'Highly motivated',Friendly:'Reliable and friendly'}[a.tone]||'Motivated';
+const summary=`${tone} candidate for the ${title} role${v.company?' at '+v.company:''}${a.lv&&a.lv!=='Fresher'?' with '+a.lv+' of experience':''}. Skilled in ${sk.slice(0,4).join(', ')||'the key requirements of the role'}. ${f.field?'Holds a '+(a.edu||'degree')+' in '+f.field+'. ':''}Ready to contribute quickly and deliver clear results.`;
+const t=(title+' '+v.raw).toLowerCase(),accent=/design|market|social|content|brand|creative/.test(t)?'#db2777':/account|financ|audit|bank|budget/.test(t)?'#0f766e':/develop|engineer|software|data|it\b|program/.test(t)?'#4f46e5':'#2563eb';
+return{name:f.name||'',title,contact:[f.email,f.phone,f.city,f.link].filter(Boolean),summary,sk:[...sk,...ex],lv,exp:(full?exp:exp.slice(0,3)).map(e=>({...e,b:full?e.b:e.b.slice(0,2)})),edu:[a.edu,f.field,f.school,f.year].filter(Boolean).join(', '),langs:(a.lang||[]).join(', '),extra:full?(f.extra||'').split('\n').filter(x=>x.trim()):[],score:v.skills.length?Math.round(sk.length/v.skills.length*100):0,gaps,accent}}
+function v3(){const d=data(true);
+return `<div class="card"><div class="score">${d.score}%</div><div class="meter"><div style="width:${d.score}%"></div></div><p class="sub">of the skills this job asks for are on your CV.</p>
+${d.gaps.length?`<p><b>Missing:</b> ${d.gaps.map(g=>`<span class="tag">${E(g)}</span>`).join('')}</p><small>If you really have any of these, go back and add them. Never claim what you can't prove.</small>`:'<p>Every skill the job asks for is covered.</p>'}</div>
+<div class="card"><h2>Download</h2><button class="btn" onclick="dl(()=>pdf(false))">Resume PDF (1 page)</button><button class="btn" onclick="dl(()=>pdf(true))">Full CV PDF</button><button class="btn" onclick="dl(ppt)">CV PowerPoint</button><div id="st"></div></div>
+<div class="paper"><header style="background:${d.accent}">${S.photo?`<img class="ph" src="${S.photo}">`:''}<b>${E(d.name)}</b>${E(d.title)}<br><small style="color:#fff">${E(d.contact.join('  |  '))}</small></header>
+<section><h4>PROFILE</h4><p>${E(d.summary)}</p><h4>SKILLS</h4><p>${E(d.sk.join(' • '))}</p><h4>EXPERIENCE</h4>${d.exp.map(e=>`<p><b>${E(e.role)}</b> ${E(e.co)} <small>${E(e.dt)}</small></p>${e.b.map(x=>`<p>• ${E(x)}</p>`).join('')}`).join('')||'<p>Add experience on the details page.</p>'}
+<h4>EDUCATION</h4><p>${E(d.edu)}</p>${d.langs?`<h4>LANGUAGES</h4><p>${E(d.langs)}</p>`:''}${d.extra.length?'<h4>ADDITIONAL</h4>'+d.extra.map(x=>`<p>• ${E(x)}</p>`).join(''):''}</section></div>
+<p><button class="btn g" onclick="go(2)">Edit details</button><button class="btn g" onclick="go(0)">New vacancy</button></p>`}
+function dl(fn){try{fn();st('Done. Check your downloads.')}catch(e){st('Could not create file: '+e.message)}}
+function pdf(full){const d=data(full),o=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=595,M=40,[r,g,b]=hex(d.accent);let y=122;
+o.setFillColor(r,g,b);o.rect(0,0,W,100,'F');if(S.photo)o.addImage(S.photo,'JPEG',W-M-64,16,64,64);
+o.setTextColor(255);o.setFont('helvetica','bold');o.setFontSize(24);o.text(d.name,M,44);o.setFont('helvetica','normal');o.setFontSize(12);o.text(d.title,M,64);o.setFontSize(9);o.text(d.contact.join('   |   '),M,84,{maxWidth:W-2*M-(S.photo?76:0)});
+const ck=h=>{if(y+h>800){o.addPage();y=50}};
+const H=t=>{ck(34);o.setTextColor(r,g,b);o.setFont('helvetica','bold');o.setFontSize(12);o.text(t,M,y);o.setDrawColor(r,g,b);o.line(M,y+4,W-M,y+4);y+=20};
+const P=(t,{bo,sz=10,x=M,c=40}={})=>{o.setFont('helvetica',bo?'bold':'normal');o.setFontSize(sz);o.setTextColor(c);o.splitTextToSize(String(t),W-M-x).forEach(l=>{ck(14);o.text(l,x,y);y+=sz+3.5})};
+H('PROFILE');P(d.summary);y+=8;if(d.sk.length){H('SKILLS');P(d.sk.join('  •  '));y+=8}
+if(d.exp.length){H('EXPERIENCE');d.exp.forEach(e=>{P(e.role+(e.co?', '+e.co:''),{bo:1,sz:11});if(e.dt)P(e.dt,{sz:9,c:110});e.b.forEach(x=>P('• '+x,{x:M+10}));y+=6});y+=2}
+if(d.edu){H('EDUCATION');P(d.edu);y+=8}if(d.langs){H('LANGUAGES');P(d.langs);y+=8}
+if(d.extra.length){H('ADDITIONAL');d.extra.forEach(x=>P('• '+x))}
+o.save((d.name||'CV').replace(/\s+/g,'_')+(full?'_CV':'_Resume')+'.pdf')}
+function ppt(){const d=data(true),p=new PptxGenJS(),c=d.accent.slice(1);p.layout='LAYOUT_16x9';
+const side=(s,first)=>{s.background={color:'FFFFFF'};s.addShape('rect',{x:0,y:0,w:3.2,h:5.625,fill:{color:c}});if(first)return;s.addText(d.name,{x:.2,y:.4,w:2.8,h:.8,fontSize:18,bold:true,color:'FFFFFF',align:'center'});s.addText(d.title,{x:.2,y:1.2,w:2.8,h:.6,fontSize:11,color:'FFFFFF',align:'center'})};
+const head=(s,t)=>s.addText(t,{x:3.5,y:.3,w:6,h:.4,fontSize:15,bold:true,color:c});
+let s=p.addSlide();side(s,1);const py=S.photo?1.95:.5;
+if(S.photo)s.addImage({data:S.photo,x:.85,y:.35,w:1.5,h:1.5,rounding:true});
+s.addText(d.name,{x:.2,y:py,w:2.8,h:.8,fontSize:20,bold:true,color:'FFFFFF',align:'center'});s.addText(d.title,{x:.2,y:py+.8,w:2.8,h:.5,fontSize:11,color:'FFFFFF',align:'center'});
+s.addText(d.contact.join('\n'),{x:.2,y:3.4,w:2.8,h:1.6,fontSize:9,color:'FFFFFF',align:'center',valign:'top'});
+head(s,'PROFILE');s.addText(d.summary,{x:3.5,y:.8,w:6,h:1.4,fontSize:12,color:'333333',valign:'top'});
+s.addText('SKILLS',{x:3.5,y:2.3,w:6,h:.4,fontSize:15,bold:true,color:c});
+d.sk.slice(0,10).forEach((k,i)=>{const x=3.5+i%2*3.05,y=2.8+Math.floor(i/2)*.5;s.addText(k,{x,y,w:2.9,h:.25,fontSize:10,color:'333333'});s.addShape('rect',{x,y:y+.27,w:2.8,h:.08,fill:{color:'E5E7EB'}});s.addShape('rect',{x,y:y+.27,w:2.8*(d.lv[k]||.7),h:.08,fill:{color:c}})});
+s=p.addSlide();side(s);head(s,'EXPERIENCE');const runs=[];
+d.exp.slice(0,4).forEach(e=>{runs.push({text:e.role+(e.co?' at '+e.co:''),options:{bold:true,fontSize:13,color:'222222',breakLine:true}});if(e.dt)runs.push({text:e.dt,options:{fontSize:10,color:'888888',breakLine:true}});e.b.slice(0,3).forEach(x=>runs.push({text:x,options:{bullet:true,fontSize:11,color:'333333',breakLine:true}}));runs.push({text:' ',options:{fontSize:6,breakLine:true}})});
+s.addText(runs.length?runs:'Add your experience.',{x:3.5,y:.8,w:6,h:4.5,valign:'top'});
+s=p.addSlide();side(s);head(s,'EDUCATION AND MORE');const r2=[];
+if(d.edu)r2.push({text:'Education',options:{bold:true,fontSize:13,breakLine:true}},{text:d.edu,options:{fontSize:11,color:'333333',breakLine:true}});
+if(d.langs)r2.push({text:'Languages',options:{bold:true,fontSize:13,breakLine:true}},{text:d.langs,options:{fontSize:11,color:'333333',breakLine:true}});
+if(d.extra.length){r2.push({text:'Additional',options:{bold:true,fontSize:13,breakLine:true}});d.extra.slice(0,6).forEach(x=>r2.push({text:x,options:{bullet:true,fontSize:11,color:'333333',breakLine:true}}))}
+s.addText(r2.length?r2:' ',{x:3.5,y:.8,w:6,h:4.5,valign:'top'});
+p.writeFile({fileName:(d.name||'CV').replace(/\s+/g,'_')+'_CV.pptx'})}
+render();
+</script></body></html>
